@@ -2,6 +2,8 @@ package game
 
 import (
 	"errors"
+	"fmt"
+	"log/slog"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -15,6 +17,10 @@ const (
 	DOWN
 	LEFT
 )
+
+func GetDirectionName(dir Direction) string {
+	return [...]string{"UP", "RIGHT", "DOWN", "LEFT"}[dir]
+}
 
 func GetDirection() (Direction, error) {
 	if inpututil.IsKeyJustPressed(ebiten.KeyArrowUp) {
@@ -41,6 +47,7 @@ func GetDirection() (Direction, error) {
 func Move(g *Game, d Direction) (int, int) {
 	totalNumOfMovements := 0
 	totalMergeScore := 0
+	slog.Info(fmt.Sprintf("Move event with dir %s", GetDirectionName(d)))
 	switch d {
 	case RIGHT:
 		for _, row := range g.board.cells {

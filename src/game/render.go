@@ -85,7 +85,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		drawOverlay(g, screen)
 		drawAfterGameText(g, screen, "Game Over!")
 	default:
-		panic("TODO")
+		panic("invalid game state, exiting!")
 	}
 }
 
@@ -110,25 +110,29 @@ func drawBoard(g *Game, screen *ebiten.Image) {
 	textImg := ebiten.NewImage(CELL_SIZE, CELL_SIZE)
 	textImg.Fill(color.Black)
 
+	// Draw background placeholder tiles
 	for _, row := range g.board.cells {
 		for _, cell := range row {
-			colour := GetColor(cell.val)
 			op := &ebiten.DrawImageOptions{}
-			op.ColorScale.ScaleWithColor(colour)
-			txtOp := &text.DrawOptions{}
+			op.ColorScale.ScaleWithColor(DARK_GRAY)
 			op.GeoM.Translate(float64(cell.x), float64(cell.y))
 
 			screen.DrawImage(cellImg, op)
+		}
+	}
 
+	// Draw actual tiles
+	for _, row := range g.board.cells {
+		for _, cell := range row {
 			if cell.animation != nil {
 				if cell.animation.GetStatus() == ANIM_FINISHED {
 					c := &g.board.cells[cell.pos_x][cell.pos_y]
 					// TODO
 					// Decide if animation should handle the logic on complete or renderer
-					// c.animation.OnFinish(cell.animation, g)
+					c.animation.OnFinish(cell.animation, g)
 					c.animation = nil
-					c.isRendered = true
-					c.val = 2
+					// c.isRendered = true
+					// c.val = 2
 				} else {
 					drawAnimation(screen, g, &cell)
 					animErr := cell.animation.Step()
@@ -138,6 +142,13 @@ func drawBoard(g *Game, screen *ebiten.Image) {
 					}
 				}
 			} else if cell.isRendered {
+				colour := GetColor(cell.val)
+				op := &ebiten.DrawImageOptions{}
+				op.ColorScale.ScaleWithColor(colour)
+				txtOp := &text.DrawOptions{}
+				op.GeoM.Translate(float64(cell.x), float64(cell.y))
+
+				screen.DrawImage(cellImg, op)
 				txtOp.ColorScale.ScaleWithColor(color.Black)
 				DrawCenteredText(screen, g.fontFace, strconv.Itoa(cell.val), cell.x+CELL_SIZE/2, cell.y+CELL_SIZE/2, txtOp)
 			}
@@ -196,6 +207,14 @@ func drawAnimation(screen *ebiten.Image, g *Game, cell *Cell) {
 
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Translate(float64(cx), float64(cy))
+		screen.DrawImage(cellImg, op)
+	case ANIM_MOVE_CELL:
+		ca := cell.animation.(*MoveAnimation)
+		cellImg := ebiten.NewImage(CELL_SIZE, CELL_SIZE)
+		cellImg.Fill(ca.color)
+
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(float64(ca.cur_pos.x), float64(ca.cur_pos.y))
 		screen.DrawImage(cellImg, op)
 	default:
 		panic("unreachable")

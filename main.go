@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"log/slog"
 	"runtime"
 
 	"mkoca/2048/src/game"
@@ -11,6 +12,8 @@ import (
 
 func main() {
 	x, y := ebiten.Monitor().Size()
+
+	slog.SetLogLoggerLevel(slog.LevelInfo)
 
 	// TODO
 	// WASM should also scale properly to users screen

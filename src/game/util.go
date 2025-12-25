@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"fmt"
 	"math/rand/v2"
 )
 
@@ -96,4 +97,12 @@ func HasEmptyCell(cells [][]Cell) bool {
 	}
 
 	return false
+}
+
+func FormatVec2f(v Vec2f) string {
+	return fmt.Sprintf("(%f, %f)", v.x, v.y)
+}
+
+func FormatVec2(v Vec2) string {
+	return fmt.Sprintf("(%d, %d)", v.x, v.y)
 }

@@ -17,6 +17,7 @@ var GAP = 10
 var CELL_COUNT = 4
 var TARGET_TPS = 60
 var CREATE_CELL_ANIMATION_DURATION = TARGET_TPS / 8
+var MOVE_CELL_ANIMATION_DURATION = TARGET_TPS / 1
 
 type GameStatus int32
 
@@ -27,7 +28,11 @@ const (
 )
 
 // TODO
-// Move all x, y to Vec2 for better readability
+// Move all x, y to Vec2f for better readability
+type Vec2f struct {
+	x float64
+	y float64
+}
 type Vec2 struct {
 	x int
 	y int
